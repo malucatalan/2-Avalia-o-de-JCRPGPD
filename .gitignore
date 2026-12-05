@@ -1,0 +1,16 @@
+# Maven / Build
+target/
+
+# Java
+*.class
+*.jar
+*.war
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# Sistema
+.DS_Store
+Thumbs.db
