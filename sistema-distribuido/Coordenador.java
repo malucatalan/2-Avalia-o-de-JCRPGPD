@@ -1,14 +1,12 @@
 import java.io.*;
 import java.math.BigInteger;
 import java.net.*;
+import java.util.Scanner;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Coordenador {
     private static final int PORTA = 5000;
-    private static final int TIPO_TAREFA = 1; // 1 = Soma Quadrados | 2 = Primos
-    private static final long N = 100L;
-    private static final long TAMANHO_BLOCO = 20L;
 
     private static final BlockingQueue<long[]> fila = new LinkedBlockingQueue<>();
     private static final AtomicInteger blocosRestantes = new AtomicInteger(0);
@@ -16,9 +14,27 @@ public class Coordenador {
     private static long tempoInicio = 0;
 
     public static void main(String[] args) throws Exception {
-        // 1. Divide [1, N] em blocos e coloca na fila
-        for (long i = 1; i <= N; i += TAMANHO_BLOCO) {
-            long fim = Math.min(i + TAMANHO_BLOCO - 1, N);
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("=== COORDENADOR ===");
+        System.out.println("Escolha a tarefa:");
+        System.out.println("1 - Soma dos Quadrados (Questão 1)");
+        System.out.println("2 - Contagem de Primos (Questão 2)");
+        System.out.print("Opção [1]: ");
+        String op = sc.nextLine().trim();
+        int tipoTarefa = op.equals("2") ? 2 : 1;
+
+        System.out.print("Valor de N [10000000]: ");
+        String nStr = sc.nextLine().trim();
+        long n = nStr.isEmpty() ? 10_000_000L : Long.parseLong(nStr);
+
+        System.out.print("Tamanho de cada bloco [500000]: ");
+        String blocoStr = sc.nextLine().trim();
+        long tamanhoBloco = blocoStr.isEmpty() ? 500_000L : Long.parseLong(blocoStr);
+
+        // Divide [1, N] em blocos
+        for (long i = 1; i <= n; i += tamanhoBloco) {
+            long fim = Math.min(i + tamanhoBloco - 1, n);
             fila.add(new long[]{i, fim});
             blocosRestantes.incrementAndGet();
         }
@@ -28,9 +44,10 @@ public class Coordenador {
         ExecutorService poolClientes = Executors.newCachedThreadPool();
 
         try (ServerSocket servidor = new ServerSocket(PORTA)) {
-            System.out.println("Coordenador aguardando trabalhadores na porta " + PORTA + "...");
+            System.out.println("\nTarefa: " + (tipoTarefa == 1 ? "Soma dos Quadrados" : "Contagem de Primos"));
+            System.out.println("N = " + n + " | Blocos = " + totalBlocos);
+            System.out.println("Aguardando trabalhadores na porta " + PORTA + "...");
 
-            // Thread separada para encerrar o ServerSocket quando todos os blocos terminarem
             new Thread(() -> {
                 try {
                     fimTrabalho.await();
@@ -42,14 +59,14 @@ public class Coordenador {
                 } catch (Exception ignored) {}
             }).start();
 
-            // 2. Aceita conexões de trabalhadores
             while (!servidor.isClosed()) {
                 try {
                     Socket socket = servidor.accept();
+                    System.out.println("Trabalhador conectado: " + socket.getInetAddress().getHostAddress());
                     iniciarCronometroSeNecessario();
-                    poolClientes.submit(() -> atenderTrabalhador(socket, fimTrabalho));
+                    poolClientes.submit(() -> atenderTrabalhador(socket, tipoTarefa, fimTrabalho));
                 } catch (SocketException e) {
-                    break; // Servidor fechado após conclusão
+                    break;
                 }
             }
         }
@@ -66,37 +83,33 @@ public class Coordenador {
         resultadoFinal = resultadoFinal.add(parcial);
     }
 
-    private static void atenderTrabalhador(Socket socket, CountDownLatch fimTrabalho) {
+    private static void atenderTrabalhador(Socket socket, int tipoTarefa, CountDownLatch fimTrabalho) {
         try (socket;
              DataInputStream in = new DataInputStream(socket.getInputStream());
              DataOutputStream out = new DataOutputStream(socket.getOutputStream())) {
 
             while (blocosRestantes.get() > 0) {
                 long[] bloco = fila.poll(100, TimeUnit.MILLISECONDS);
-                if (bloco == null) continue; // Aguarda blocos que estão em outros clientes
+                if (bloco == null) continue;
 
                 try {
-                    // Envia tarefa
                     out.writeBoolean(true);
-                    out.writeInt(TIPO_TAREFA);
+                    out.writeInt(tipoTarefa);
                     out.writeLong(bloco[0]);
                     out.writeLong(bloco[1]);
                     out.flush();
 
-                    // Recebe resultado parcial
                     String parcial = in.readUTF();
                     acumular(new BigInteger(parcial));
                     blocosRestantes.decrementAndGet();
                     fimTrabalho.countDown();
                 } catch (IOException e) {
-                    // Resiliência: trabalhador caiu, devolve o bloco para a fila
                     System.out.println("Trabalhador caiu! Reenfileirando [" + bloco[0] + ", " + bloco[1] + "]");
                     fila.offer(bloco);
                     return;
                 }
             }
 
-            // Avisa que acabou o trabalho
             out.writeBoolean(false);
             out.flush();
         } catch (Exception ignored) {}
