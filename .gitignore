@@ -4,7 +4,9 @@ target/
 # Java
 *.class
 *.jar
+!sistema-distribuido/lib/*.jar
 *.war
+bin/
 
 # IDEs
 .vscode/
