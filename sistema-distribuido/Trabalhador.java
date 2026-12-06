@@ -5,34 +5,49 @@ import java.util.Scanner;
 
 public class Trabalhador {
     public static void main(String[] args) throws Exception {
-        Scanner sc = new Scanner(System.in);
-
-        System.out.println("=== TRABALHADOR ===");
-        System.out.print("IP do Coordenador [localhost]: ");
-        String host = sc.nextLine().trim();
-        if (host.isEmpty()) host = "localhost";
-
-        System.out.print("ID deste Trabalhador [1]: ");
-        String id = sc.nextLine().trim();
-        if (id.isEmpty()) id = "1";
-
-        System.out.println("Escolha o modo de processamento:");
-        System.out.println("1 - Concorrente");
-        System.out.println("2 - Paralelo (sem afinidade)");
-        System.out.println("3 - Paralelo (com afinidade de processador)");
-        System.out.print("Opção [2]: ");
-        String opModo = sc.nextLine().trim();
-
+        String host;
+        String id;
         MotorProcessamento.Modo modo;
-        if (opModo.equals("1")) {
-            modo = MotorProcessamento.Modo.CONCORRENTE;
-        } else if (opModo.equals("3")) {
-            modo = MotorProcessamento.Modo.PARALELO_AFINIDADE;
+
+        if (args.length >= 3) {
+            host = args[0];
+            id = args[1];
+            modo = parseModo(args[2]);
         } else {
-            modo = MotorProcessamento.Modo.PARALELO;
+            Scanner sc = new Scanner(System.in);
+
+            System.out.println("=== TRABALHADOR ===");
+            System.out.print("IP do Coordenador [localhost]: ");
+            host = sc.nextLine().trim();
+            if (host.isEmpty()) host = "localhost";
+
+            System.out.print("ID deste Trabalhador [1]: ");
+            id = sc.nextLine().trim();
+            if (id.isEmpty()) id = "1";
+
+            System.out.println("Escolha o modo de processamento:");
+            System.out.println("1 - Concorrente");
+            System.out.println("2 - Paralelo (sem afinidade)");
+            System.out.println("3 - Paralelo (com afinidade de processador)");
+            System.out.print("Opção [2]: ");
+            String opModo = sc.nextLine().trim();
+            modo = parseModo(opModo);
         }
 
-        int porta = 5000;
+        executar(host, id, modo);
+    }
+
+    public static MotorProcessamento.Modo parseModo(String opModo) {
+        if ("1".equals(opModo) || "CONCORRENTE".equalsIgnoreCase(opModo)) {
+            return MotorProcessamento.Modo.CONCORRENTE;
+        } else if ("3".equals(opModo) || "PARALELO_AFINIDADE".equalsIgnoreCase(opModo)) {
+            return MotorProcessamento.Modo.PARALELO_AFINIDADE;
+        }
+        return MotorProcessamento.Modo.PARALELO;
+    }
+
+    public static void executar(String host, String id, MotorProcessamento.Modo modo) throws Exception {
+        int porta = Coordenador.PORTA;
         MotorProcessamento motor = new MotorProcessamento(modo);
 
         try (Socket socket = new Socket(host, porta);
