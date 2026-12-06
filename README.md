@@ -78,19 +78,21 @@ Pelo menu do `Main`, é possível executar localmente a **Q1**, a **Q2**, consul
 
 Os resultados dos testes variando a **quantidade de clientes** e os **modos de execução** (Concorrente, Paralelo sem afinidade e Paralelo com afinidade) estão registrados em [benchmarks/resultados.csv](benchmarks/resultados.csv) e resumidos abaixo:
 
-- **Q1 (Soma dos Quadrados):** `N = 10.000.000` | `Bloco = 500.000` (20 blocos)
-- **Q2 (Contagem de Primos):** `N = 5.000.000` | `Bloco = 250.000` (20 blocos)
+- **Q1 (Soma dos Quadrados):** `N = 200.000.000` | `Bloco = 10.000.000` (20 blocos)
+- **Q2 (Contagem de Primos):** `N = 30.000.000` | `Bloco = 1.500.000` (20 blocos)
 
 | Questão | Modo de Execução | 1 Cliente | 2 Clientes | 3 Clientes | 4 Clientes |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| Q1 (Soma) | Concorrente | 374 ms | 227 ms | 203 ms | 169 ms |
-| Q1 (Soma) | Paralelo (sem afinidade) | 91 ms | 99 ms | 72 ms | 99 ms |
-| Q1 (Soma) | Paralelo (com afinidade) | 119 ms | 84 ms | 73 ms | 74 ms |
-| Q2 (Primos) | Concorrente | 643 ms | 512 ms | 508 ms | 506 ms |
-| Q2 (Primos) | Paralelo (sem afinidade) | 108 ms | 73 ms | 86 ms | 77 ms |
-| Q2 (Primos) | Paralelo (com afinidade) | 149 ms | 108 ms | 97 ms | 107 ms |
+| Q1 (Soma) | Concorrente | 3606 ms | 3544 ms | 3585 ms | 3564 ms |
+| Q1 (Soma) | Paralelo (sem afinidade) | 1376 ms | 1310 ms | 1304 ms | 1416 ms |
+| Q1 (Soma) | Paralelo (com afinidade) | 1538 ms | 1441 ms | 1563 ms | 1650 ms |
+| Q2 (Primos) | Concorrente | 6430 ms | 6286 ms | 6291 ms | 6262 ms |
+| Q2 (Primos) | Paralelo (sem afinidade) | 1153 ms | 973 ms | 885 ms | 898 ms |
+| Q2 (Primos) | Paralelo (com afinidade) | 1408 ms | 1201 ms | 1112 ms | 1117 ms |
 
 ### Gráficos Comparativos
+
+![Comparação Geral Q1 vs Q2](benchmarks/grafico_comparacao_q1_q2.png)
 
 ![Gráfico Q1 - Soma dos Quadrados](benchmarks/grafico_q1_soma.png)
 
