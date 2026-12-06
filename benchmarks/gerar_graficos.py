@@ -14,10 +14,10 @@ MODOS = [
 CLIENTES = [1, 2, 3, 4]
 
 
-def carregar_dados():
+def carregar_dados(caminho_csv):
     dados = {}
     configs = {}
-    with open(CSV_PATH, encoding="utf-8") as f:
+    with open(caminho_csv, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             q = row["questao"].strip()
@@ -109,7 +109,15 @@ def gerar_grafico_comparativo(dados, configs, arquivo_saida):
 
 
 if __name__ == "__main__":
-    dados, configs = carregar_dados()
-    gerar_grafico_individual(dados, configs, "Q1_SOMA", "Questão 1 — Soma dos Quadrados", "grafico_q1_soma.png")
-    gerar_grafico_individual(dados, configs, "Q2_PRIMOS", "Questão 2 — Contagem de Primos", "grafico_q2_primos.png")
-    gerar_grafico_comparativo(dados, configs, "grafico_comparacao_q1_q2.png")
+    if os.path.exists(CSV_PATH):
+        dados, configs = carregar_dados(CSV_PATH)
+        gerar_grafico_individual(dados, configs, "Q1_SOMA", "Questão 1 — Soma dos Quadrados", "grafico_q1_soma.png")
+        gerar_grafico_individual(dados, configs, "Q2_PRIMOS", "Questão 2 — Contagem de Primos", "grafico_q2_primos.png")
+        gerar_grafico_comparativo(dados, configs, "grafico_comparacao_q1_q2.png")
+
+    csv_baixo = os.path.join(BASE_DIR, "resultados_baixos.csv")
+    if os.path.exists(csv_baixo):
+        dados_b, configs_b = carregar_dados(csv_baixo)
+        gerar_grafico_individual(dados_b, configs_b, "Q1_SOMA", "Questão 1 — Soma dos Quadrados (Dados Baixos)", "grafico_q1_soma_baixo.png")
+        gerar_grafico_individual(dados_b, configs_b, "Q2_PRIMOS", "Questão 2 — Contagem de Primos (Dados Baixos)", "grafico_q2_primos_baixo.png")
+        gerar_grafico_comparativo(dados_b, configs_b, "grafico_comparacao_q1_q2_baixo.png")
