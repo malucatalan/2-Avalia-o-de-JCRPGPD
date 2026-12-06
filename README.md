@@ -60,30 +60,38 @@ Para ambas as questões, o sistema implementa e compara:
 
 ## Como Executar
 
-> **Nota:** Os comandos exatos de compilação e execução serão atualizados conforme os módulos em `sistema-distribuido/` e `q3-grpc-java/` forem finalizados.
-
 ### 1. Questões 1 e 2 (`sistema-distribuido/`)
-1. Compilar os arquivos `.java` dentro de `sistema-distribuido/`.
-2. Iniciar o **Coordenador** informando o modo de operação (`SOMA` ou `PRIMOS`), o valor de `N`, o tamanho do bloco e a porta TCP.
-3. Iniciar um ou mais **Trabalhadores** informando o IP/porta do Coordenador e o modo de execução (`concorrente`, `paralelo-sem-afinidade` ou `paralelo-com-afinidade`).
+```powershell
+cd sistema-distribuido
+javac -encoding UTF-8 -cp ".;lib/*" *.java
+java -cp ".;lib/*" Main
+```
+Pelo menu do `Main`, é possível executar localmente a **Q1**, a **Q2**, consultar a **Comparação Geral** (`benchmarks/resultados.csv`), ou iniciar **Coordenador** / **Trabalhador(es)** em **Modo Rede (2+ PCs)**.
 
 ### 2. Questão 3 (`q3-grpc-java/`)
 1. Acessar a pasta `q3-grpc-java/`.
-2. Executar o build e iniciar o **Servidor gRPC** e o **Cliente gRPC** via wrapper do projeto.
+2. Iniciar o servidor (`grpc.Server`) e executar o cliente (`grpc.Client`) via Maven ou IDE.
 
 ---
 
 ## Comparação de Desempenho (Benchmarks)
 
-Os resultados dos testes variando a **quantidade de clientes** e os **modos de execução** (Concorrente, Paralelo sem afinidade e Paralelo com afinidade) serão registrados em `benchmarks/` e resumidos abaixo:
+Os resultados dos testes variando a **quantidade de clientes** e os **modos de execução** (Concorrente, Paralelo sem afinidade e Paralelo com afinidade) estão registrados em [benchmarks/resultados.csv](benchmarks/resultados.csv) e resumidos abaixo:
+
+- **Q1 (Soma dos Quadrados):** `N = 10.000.000` | `Bloco = 500.000` (20 blocos)
+- **Q2 (Contagem de Primos):** `N = 5.000.000` | `Bloco = 250.000` (20 blocos)
 
 | Questão | Modo de Execução | 1 Cliente | 2 Clientes | 3 Clientes | 4 Clientes |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| Q1 (Soma) | Concorrente | - | - | - | - |
-| Q1 (Soma) | Paralelo (sem afinidade) | - | - | - | - |
-| Q1 (Soma) | Paralelo (com afinidade) | - | - | - | - |
-| Q2 (Primos) | Concorrente | - | - | - | - |
-| Q2 (Primos) | Paralelo (sem afinidade) | - | - | - | - |
-| Q2 (Primos) | Paralelo (com afinidade) | - | - | - | - |
+| Q1 (Soma) | Concorrente | 374 ms | 227 ms | 203 ms | 169 ms |
+| Q1 (Soma) | Paralelo (sem afinidade) | 91 ms | 99 ms | 72 ms | 99 ms |
+| Q1 (Soma) | Paralelo (com afinidade) | 119 ms | 84 ms | 73 ms | 74 ms |
+| Q2 (Primos) | Concorrente | 643 ms | 512 ms | 508 ms | 506 ms |
+| Q2 (Primos) | Paralelo (sem afinidade) | 108 ms | 73 ms | 86 ms | 77 ms |
+| Q2 (Primos) | Paralelo (com afinidade) | 149 ms | 108 ms | 97 ms | 107 ms |
 
-*(Preencher com os tempos medidos em segundos/milissegundos e anexar os gráficos gerados.)*
+### Gráficos Comparativos
+
+![Gráfico Q1 - Soma dos Quadrados](benchmarks/grafico_q1_soma.png)
+
+![Gráfico Q2 - Contagem de Primos](benchmarks/grafico_q2_primos.png)

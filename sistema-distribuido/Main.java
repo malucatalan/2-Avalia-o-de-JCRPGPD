@@ -10,9 +10,9 @@ public class Main {
             System.out.println("==============================================");
             System.out.println("1 - Questão 1: Soma dos Quadrados (Local)");
             System.out.println("2 - Questão 2: Contagem de Primos (Local)");
-            System.out.println("3 - Comparar os 3 Modos (Benchmark Rápido Local)");
-            System.out.println("4 - Modo Rede (2+ PCs): Iniciar Coordenador (Servidor)");
-            System.out.println("5 - Modo Rede (2+ PCs): Conectar Trabalhador(es) a outro PC");
+            System.out.println("3 - Comparação Geral (Ler de benchmarks)");
+            System.out.println("4 - Modo Rede: Iniciar Coordenador (Servidor)");
+            System.out.println("5 - Modo Rede: Conectar Trabalhador a outro PC");
             System.out.println("0 - Sair");
             System.out.print("Escolha uma opção: ");
 
@@ -26,10 +26,10 @@ public class Main {
                     executarLocal(2);
                     break;
                 case "3":
-                    compararModos();
+                    BenchmarkStore.mostrarComparacaoGeral();
                     break;
                 case "4":
-                    Coordenador.main(new String[]{});
+                    iniciarCoordenadorRede();
                     break;
                 case "5":
                     conectarTrabalhadoresRede();
@@ -49,41 +49,31 @@ public class Main {
         int qtdTrabalhadores = (int) lerLong("Quantidade de trabalhadores [3]: ", 3L);
         MotorProcessamento.Modo modo = escolherModo();
 
-        rodarSimulacao(tipoTarefa, n, tamanhoBloco, qtdTrabalhadores, modo);
+        Coordenador.Resultado res = rodarSimulacao(tipoTarefa, n, tamanhoBloco, qtdTrabalhadores, modo);
+        String questao = (tipoTarefa == 1) ? "Q1_SOMA" : "Q2_PRIMOS";
+        BenchmarkStore.salvar(questao, modo.name(), qtdTrabalhadores, n, tamanhoBloco, res.tempoMs, res.valor.toString());
     }
 
-    private static void compararModos() throws Exception {
-        System.out.println("\nQual questão deseja comparar?");
-        System.out.println("1 - Soma dos Quadrados (Q1)");
-        System.out.println("2 - Contagem de Primos (Q2)");
+    private static void iniciarCoordenadorRede() throws Exception {
+        System.out.println("\n=== COORDENADOR (MODO REDE) ===");
+        System.out.println("1 - Soma dos Quadrados (Questão 1)");
+        System.out.println("2 - Contagem de Primos (Questão 2)");
         System.out.print("Opção [1]: ");
         int tipoTarefa = sc.nextLine().trim().equals("2") ? 2 : 1;
 
         long n = lerLong("Valor de N [10000000]: ", 10_000_000L);
         long tamanhoBloco = lerLong("Tamanho de cada bloco [500000]: ", 500_000L);
-        int qtdTrabalhadores = (int) lerLong("Quantidade de trabalhadores [3]: ", 3L);
 
-        MotorProcessamento.Modo[] modos = {
-            MotorProcessamento.Modo.CONCORRENTE,
-            MotorProcessamento.Modo.PARALELO,
-            MotorProcessamento.Modo.PARALELO_AFINIDADE
-        };
-        Coordenador.Resultado[] resultados = new Coordenador.Resultado[modos.length];
+        Coordenador.Resultado res = Coordenador.executar(tipoTarefa, n, tamanhoBloco);
 
-        for (int i = 0; i < modos.length; i++) {
-            System.out.println("\n--- Executando modo: " + modos[i] + " ---");
-            resultados[i] = rodarSimulacao(tipoTarefa, n, tamanhoBloco, qtdTrabalhadores, modos[i]);
+        System.out.print("\nDeseja salvar este resultado em benchmarks/resultados.csv? [S/n]: ");
+        String resp = sc.nextLine().trim();
+        if (!resp.equalsIgnoreCase("n")) {
+            System.out.println("Qual modo os trabalhadores usaram neste teste?");
+            MotorProcessamento.Modo modo = escolherModo();
+            String questao = (tipoTarefa == 1) ? "Q1_SOMA" : "Q2_PRIMOS";
+            BenchmarkStore.salvar(questao, modo.name(), res.clientesConectados, n, tamanhoBloco, res.tempoMs, res.valor.toString());
         }
-
-        System.out.println("\n==============================================");
-        System.out.println("  RESUMO COMPARATIVO (" + (tipoTarefa == 1 ? "Q1 - Soma" : "Q2 - Primos") + ")");
-        System.out.println("  N = " + n + " | Bloco = " + tamanhoBloco + " | Clientes = " + qtdTrabalhadores);
-        System.out.println("==============================================");
-        for (int i = 0; i < modos.length; i++) {
-            System.out.printf("%-22s : %6d ms (Resultado: %s)%n",
-                    modos[i], resultados[i].tempoMs, resultados[i].valor);
-        }
-        System.out.println("==============================================");
     }
 
     private static Coordenador.Resultado rodarSimulacao(

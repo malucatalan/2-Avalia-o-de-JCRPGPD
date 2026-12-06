@@ -17,10 +17,12 @@ public class Coordenador {
     public static class Resultado {
         public final BigInteger valor;
         public final long tempoMs;
+        public final int clientesConectados;
 
-        public Resultado(BigInteger valor, long tempoMs) {
+        public Resultado(BigInteger valor, long tempoMs, int clientesConectados) {
             this.valor = valor;
             this.tempoMs = tempoMs;
+            this.clientesConectados = clientesConectados;
         }
     }
 
@@ -74,6 +76,7 @@ public class Coordenador {
         CountDownLatch fimTrabalho = new CountDownLatch(totalBlocos);
         ExecutorService poolClientes = Executors.newCachedThreadPool();
         final long[] tempoTotalMs = {0};
+        final AtomicInteger clientesConectados = new AtomicInteger(0);
 
         try (ServerSocket servidor = new ServerSocket(PORTA)) {
             System.out.println("\nTarefa: " + (tipoTarefa == 1 ? "Soma dos Quadrados" : "Contagem de Primos"));
@@ -96,6 +99,7 @@ public class Coordenador {
             while (!servidor.isClosed()) {
                 try {
                     Socket socket = servidor.accept();
+                    clientesConectados.incrementAndGet();
                     System.out.println("Trabalhador conectado: " + socket.getInetAddress().getHostAddress());
                     iniciarCronometroSeNecessario();
                     poolClientes.submit(() -> atenderTrabalhador(socket, tipoTarefa, fimTrabalho));
@@ -108,7 +112,7 @@ public class Coordenador {
         poolClientes.shutdown();
         poolClientes.awaitTermination(5, TimeUnit.SECONDS);
 
-        return new Resultado(resultadoFinal, tempoTotalMs[0]);
+        return new Resultado(resultadoFinal, tempoTotalMs[0], clientesConectados.get());
     }
 
     private static void mostrarEnderecosRede() {
