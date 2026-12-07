@@ -8,7 +8,7 @@ public class BenchmarkStore {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public static File getArquivoCsv() {
+    private static File getPastaBenchmarks() {
         File pastaRaiz = new File("benchmarks");
         if (!pastaRaiz.exists()) {
             File pastaPai = new File("../benchmarks");
@@ -18,11 +18,26 @@ public class BenchmarkStore {
                 pastaRaiz.mkdirs();
             }
         }
-        return new File(pastaRaiz, "resultados.csv");
+        return pastaRaiz;
+    }
+
+    public static File getArquivoCsv() {
+        return new File(getPastaBenchmarks(), "resultados.csv");
+    }
+
+    public static File getArquivoCsvRede() {
+        return new File(getPastaBenchmarks(), "resultados_rede.csv");
     }
 
     public static void salvar(String questao, String modo, int clientes, long n, long bloco, long tempoMs, String resultado) {
-        File csv = getArquivoCsv();
+        salvarEm(getArquivoCsv(), questao, modo, clientes, n, bloco, tempoMs, resultado);
+    }
+
+    public static void salvarRede(String questao, String modo, int clientes, long n, long bloco, long tempoMs, String resultado) {
+        salvarEm(getArquivoCsvRede(), questao, modo, clientes, n, bloco, tempoMs, resultado);
+    }
+
+    private static void salvarEm(File csv, String questao, String modo, int clientes, long n, long bloco, long tempoMs, String resultado) {
         boolean novoArquivo = !csv.exists() || csv.length() == 0;
 
         try (PrintWriter pw = new PrintWriter(new OutputStreamWriter(new FileOutputStream(csv, true), StandardCharsets.UTF_8))) {
@@ -39,20 +54,33 @@ public class BenchmarkStore {
     }
 
     public static void mostrarComparacaoGeral() {
-        File csv = getArquivoCsv();
-        if (!csv.exists() || csv.length() == 0) {
-            System.out.println("\nNenhum benchmark encontrado em " + csv.getPath());
+        File csvLocal = getArquivoCsv();
+        File csvRede = getArquivoCsvRede();
+
+        boolean temLocal = csvLocal.exists() && csvLocal.length() > 0;
+        boolean temRede = csvRede.exists() && csvRede.length() > 0;
+
+        if (!temLocal && !temRede) {
+            System.out.println("\nNenhum benchmark encontrado em " + getPastaBenchmarks().getPath());
             System.out.println("Execute os testes pelas opções 1, 2 ou 4 primeiro.");
             return;
         }
 
-        // Chave: "QUESTAO|MODO|CLIENTES" -> último tempo medido (em ms)
+        if (temLocal) {
+            mostrarTabela(csvLocal, "MODO LOCAL (1 PC)");
+        }
+        if (temRede) {
+            mostrarTabela(csvRede, "MODO REDE (2+ PCs)");
+        }
+    }
+
+    private static void mostrarTabela(File csv, String titulo) {
         Map<String, Long> tempos = new LinkedHashMap<>();
         Map<String, String> configs = new LinkedHashMap<>();
         int totalRegistros = 0;
 
         try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(csv), StandardCharsets.UTF_8))) {
-            String linha = br.readLine(); // pula cabeçalho
+            String linha = br.readLine();
             while ((linha = br.readLine()) != null) {
                 if (linha.trim().isEmpty()) continue;
                 String[] p = linha.split(",");
@@ -70,7 +98,7 @@ public class BenchmarkStore {
                 configs.put(questao, "N=" + n + ", bloco=" + bloco);
             }
         } catch (Exception e) {
-            System.err.println("Erro ao ler benchmarks: " + e.getMessage());
+            System.err.println("Erro ao ler benchmarks (" + csv.getName() + "): " + e.getMessage());
             return;
         }
 
@@ -81,8 +109,8 @@ public class BenchmarkStore {
         int[] qtdsClientes = {1, 2, 3, 4};
 
         System.out.println("\n=========================================================================");
-        System.out.println("  COMPARAÇÃO GERAL DE DESEMPENHO (fonte: " + csv.getPath() + ")");
-        System.out.println("  Total de execuções registradas: " + totalRegistros + " (mostrando última de cada)");
+        System.out.println("  COMPARAÇÃO DE DESEMPENHO — " + titulo);
+        System.out.println("  Fonte: " + csv.getPath() + " | Registros: " + totalRegistros + " (último de cada)");
         System.out.println("=========================================================================");
 
         int feitos = 0;

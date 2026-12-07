@@ -66,15 +66,15 @@ public class Main {
 
         Coordenador.Resultado res = Coordenador.executar(tipoTarefa, n, tamanhoBloco);
 
-        System.out.print("\nDeseja salvar este resultado em benchmarks/resultados.csv? [S/n]: ");
+        System.out.print("\nDeseja salvar este resultado em benchmarks/resultados_rede.csv? [S/n]: ");
         String resp = sc.nextLine().trim();
         if (!resp.equalsIgnoreCase("n")) {
             System.out.println("Qual modo os trabalhadores usaram neste teste?");
             MotorProcessamento.Modo modo = escolherModo();
             String questao = (tipoTarefa == 1) ? "Q1_SOMA" : "Q2_PRIMOS";
-            BenchmarkStore.salvar(questao, modo.name(), res.clientesConectados, n, tamanhoBloco, res.tempoMs, res.valor.toString());
+            BenchmarkStore.salvarRede(questao, modo.name(), res.clientesConectados, n, tamanhoBloco, res.tempoMs, res.valor.toString());
         }
-    }
+     }
 
     private static Coordenador.Resultado rodarSimulacao(
             int tipoTarefa, long n, long tamanhoBloco, int qtdTrabalhadores, MotorProcessamento.Modo modo)
@@ -92,7 +92,6 @@ public class Main {
         });
         coordenador.start();
 
-        // Aguarda a porta 5000 abrir
         Thread.sleep(400);
 
         Thread[] trabalhadores = new Thread[qtdTrabalhadores];

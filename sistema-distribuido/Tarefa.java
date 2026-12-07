@@ -1,4 +1,3 @@
-// Tarefa.java
 import java.math.BigInteger;
 
 public interface Tarefa {

@@ -1,4 +1,3 @@
-// SomaQuadrados.java (Questão 1)
 import java.math.BigInteger;
 
 public class SomaQuadrados implements Tarefa {

@@ -4,22 +4,24 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CSV_PATH = os.path.join(BASE_DIR, "resultados.csv")
+CSV_LOCAL = os.path.join(BASE_DIR, "resultados.csv")
+CSV_REDE = os.path.join(BASE_DIR, "resultados_rede.csv")
 
 MODOS = [
     ("CONCORRENTE", "Concorrente", "#e76f51"),
     ("PARALELO", "Paralelo (sem afinidade)", "#2a9d8f"),
     ("PARALELO_AFINIDADE", "Paralelo (com afinidade)", "#264653"),
 ]
-CLIENTES = [1, 2, 3, 4]
 
 
-def carregar_dados():
+def carregar_dados(csv_path):
     dados = {}
     configs = {}
-    with open(CSV_PATH, encoding="utf-8") as f:
+    with open(csv_path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
+            if not row or not row.get("questao"):
+                continue
             q = row["questao"].strip()
             m = row["modo"].strip()
             c = int(row["clientes"].strip())
@@ -29,12 +31,12 @@ def carregar_dados():
     return dados, configs
 
 
-def plotar_painel(ax, dados, configs, questao, titulo, ymax_fixo=None):
-    x = np.arange(len(CLIENTES))
+def plotar_painel(ax, dados, configs, clientes, questao, titulo, ymax_fixo=None):
+    x = np.arange(len(clientes))
     largura = 0.25
 
     for idx, (chave_modo, label_modo, cor) in enumerate(MODOS):
-        valores = [dados.get((questao, chave_modo, c), 0) for c in CLIENTES]
+        valores = [dados.get((questao, chave_modo, c), 0) for c in clientes]
         deslocamento = (idx - 1) * largura
         barras = ax.bar(
             x + deslocamento, valores, largura,
@@ -55,14 +57,16 @@ def plotar_painel(ax, dados, configs, questao, titulo, ymax_fixo=None):
                 )
 
     n_val, bloco_val = configs.get(questao, ("?", "?"))
+    n_fmt = f"{int(n_val):,}".replace(",", ".") if n_val.isdigit() else n_val
+    bloco_fmt = f"{int(bloco_val):,}".replace(",", ".") if bloco_val.isdigit() else bloco_val
     ax.set_title(
-        f"{titulo}\n(N = {int(n_val):,} | Bloco = {int(bloco_val):,})".replace(",", "."),
+        f"{titulo}\n(N = {n_fmt} | Bloco = {bloco_fmt})",
         fontsize=11, fontweight="bold", pad=10
     )
     ax.set_xlabel("Clientes (Trabalhadores)", fontsize=10)
     ax.set_ylabel("Tempo de Execução (ms)", fontsize=10)
     ax.set_xticks(x)
-    ax.set_xticklabels([f"{c} Cli." for c in CLIENTES])
+    ax.set_xticklabels([f"{c} Cli." for c in clientes])
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
 
@@ -73,9 +77,9 @@ def plotar_painel(ax, dados, configs, questao, titulo, ymax_fixo=None):
         ax.set_ylim(0, ymax * 1.15)
 
 
-def gerar_grafico_individual(dados, configs, questao, titulo, arquivo_saida):
+def gerar_grafico_individual(dados, configs, clientes, questao, titulo, arquivo_saida):
     fig, ax = plt.subplots(figsize=(9, 5.2), dpi=150)
-    plotar_painel(ax, dados, configs, questao, titulo)
+    plotar_painel(ax, dados, configs, clientes, questao, titulo)
     ax.legend(frameon=True)
     plt.tight_layout()
     caminho = os.path.join(BASE_DIR, arquivo_saida)
@@ -84,20 +88,20 @@ def gerar_grafico_individual(dados, configs, questao, titulo, arquivo_saida):
     print("Gráfico salvo:", caminho)
 
 
-def gerar_grafico_comparativo(dados, configs, arquivo_saida):
+def gerar_grafico_comparativo(dados, configs, clientes, sufixo_titulo, arquivo_saida):
     max_val = max(dados.values()) if dados else 1000
     ymax_comum = max_val * 1.16
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.5), dpi=150, sharey=True)
 
-    plotar_painel(ax1, dados, configs, "Q1_SOMA", "Q1 — Soma dos Quadrados (BigInteger / Memória)", ymax_comum)
-    plotar_painel(ax2, dados, configs, "Q2_PRIMOS", "Q2 — Contagem de Primos (CPU-Bound)", ymax_comum)
+    plotar_painel(ax1, dados, configs, clientes, "Q1_SOMA", "Q1 — Soma dos Quadrados (BigInteger / Memória)", ymax_comum)
+    plotar_painel(ax2, dados, configs, clientes, "Q2_PRIMOS", "Q2 — Contagem de Primos (CPU-Bound)", ymax_comum)
 
     ax2.set_ylabel("")
     handles, labels = ax1.get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, frameon=True, bbox_to_anchor=(0.5, 0.99))
     fig.suptitle(
-        "Comparação Geral: Questão 1 vs Questão 2 (mesma escala em ms)",
+        f"Comparação Geral: Questão 1 vs Questão 2{sufixo_titulo} (mesma escala em ms)",
         fontsize=13, fontweight="bold", y=1.05
     )
 
@@ -108,8 +112,29 @@ def gerar_grafico_comparativo(dados, configs, arquivo_saida):
     print("Gráfico salvo:", caminho)
 
 
+def gerar_conjunto(csv_path, prefixo_arquivo, sufixo_titulo):
+    if not os.path.exists(csv_path):
+        return
+    dados, configs = carregar_dados(csv_path)
+    if not dados:
+        return
+    clientes = sorted({c for (_, _, c) in dados.keys()})
+    gerar_grafico_individual(
+        dados, configs, clientes, "Q1_SOMA",
+        f"Questão 1 — Soma dos Quadrados{sufixo_titulo}",
+        f"grafico_{prefixo_arquivo}q1_soma.png"
+    )
+    gerar_grafico_individual(
+        dados, configs, clientes, "Q2_PRIMOS",
+        f"Questão 2 — Contagem de Primos{sufixo_titulo}",
+        f"grafico_{prefixo_arquivo}q2_primos.png"
+    )
+    gerar_grafico_comparativo(
+        dados, configs, clientes, sufixo_titulo,
+        f"grafico_{prefixo_arquivo}comparacao_q1_q2.png"
+    )
+
+
 if __name__ == "__main__":
-    dados, configs = carregar_dados()
-    gerar_grafico_individual(dados, configs, "Q1_SOMA", "Questão 1 — Soma dos Quadrados", "grafico_q1_soma.png")
-    gerar_grafico_individual(dados, configs, "Q2_PRIMOS", "Questão 2 — Contagem de Primos", "grafico_q2_primos.png")
-    gerar_grafico_comparativo(dados, configs, "grafico_comparacao_q1_q2.png")
+    gerar_conjunto(CSV_LOCAL, "", " — Modo Local (1 PC)")
+    gerar_conjunto(CSV_REDE, "rede_", " — Modo Rede (2+ PCs)")

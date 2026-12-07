@@ -1,4 +1,3 @@
-// ContagemPrimos.java (Questão 2)
 import java.math.BigInteger;
 
 public class ContagemPrimos implements Tarefa {

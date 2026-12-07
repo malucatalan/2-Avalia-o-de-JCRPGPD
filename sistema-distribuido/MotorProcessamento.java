@@ -37,13 +37,10 @@ public class MotorProcessamento {
 
             futuros.add(pool.submit(() -> {
                 if (modo == Modo.CONCORRENTE) {
-                    // Todas as threads concorrem pelo núcleo 0 (concorrência pura)
                     AfinidadeCPU.fixarNoNucleo(0);
                 } else if (modo == Modo.PARALELO_AFINIDADE) {
-                    // Cada thread fica travada no seu próprio núcleo
                     AfinidadeCPU.fixarNoNucleo(coreId);
                 }
-                // No modo PARALELO (sem afinidade), o SO escolhe os núcleos livremente
                 return tarefa.calcular(subInicio, subFim);
             }));
         }

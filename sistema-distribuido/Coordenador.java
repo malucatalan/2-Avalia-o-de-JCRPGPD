@@ -59,13 +59,11 @@ public class Coordenador {
     }
 
     public static Resultado executar(int tipoTarefa, long n, long tamanhoBloco) throws Exception {
-        // Reseta estado para permitir múltiplas execuções no mesmo processo (via Main)
         fila.clear();
         blocosRestantes.set(0);
         resultadoFinal = BigInteger.ZERO;
         tempoInicio = 0;
 
-        // Divide [1, N] em blocos
         for (long i = 1; i <= n; i += tamanhoBloco) {
             long fim = Math.min(i + tamanhoBloco - 1, n);
             fila.add(new long[]{i, fim});
