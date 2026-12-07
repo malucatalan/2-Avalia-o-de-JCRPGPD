@@ -97,3 +97,26 @@ Os resultados dos testes variando a **quantidade de clientes** e os **modos de e
 ![Gráfico Q1 - Soma dos Quadrados](benchmarks/grafico_q1_soma.png)
 
 ![Gráfico Q2 - Contagem de Primos](benchmarks/grafico_q2_primos.png)
+
+---
+
+### Comparação com Valores Baixos (`N = 10.000`, `Bloco = 500`)
+
+Registrado em [benchmarks/resultados_baixos.csv](benchmarks/resultados_baixos.csv) para evidenciar o impacto do *overhead* de rede, threads e chamadas JNA quando o volume de cálculo é pequeno:
+
+| Questão | Modo de Execução | 1 Cliente | 2 Clientes | 3 Clientes | 4 Clientes |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Q1 (Soma) | Concorrente | 135 ms* | 12 ms | 15 ms | 8 ms |
+| Q1 (Soma) | Paralelo (sem afinidade) | 8 ms | 11 ms | 6 ms | 6 ms |
+| Q1 (Soma) | Paralelo (com afinidade) | 28 ms | 32 ms | 10 ms | 10 ms |
+| Q2 (Primos) | Concorrente | 9 ms | 8 ms | 4 ms | 6 ms |
+| Q2 (Primos) | Paralelo (sem afinidade) | 6 ms | 5 ms | 6 ms | 5 ms |
+| Q2 (Primos) | Paralelo (com afinidade) | 37 ms | 24 ms | 23 ms | 14 ms |
+
+*\*A primeira execução (`135 ms`) inclui o aquecimento inicial da JVM e carregamento da biblioteca JNA.*
+
+![Comparação Geral (Dados Baixos)](benchmarks/grafico_comparacao_q1_q2_baixo.png)
+
+![Gráfico Q1 - Soma dos Quadrados (Dados Baixos)](benchmarks/grafico_q1_soma_baixo.png)
+
+![Gráfico Q2 - Contagem de Primos (Dados Baixos)](benchmarks/grafico_q2_primos_baixo.png)

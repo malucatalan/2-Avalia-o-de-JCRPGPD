@@ -6,6 +6,7 @@ import numpy as np
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_LOCAL = os.path.join(BASE_DIR, "resultados.csv")
 CSV_REDE = os.path.join(BASE_DIR, "resultados_rede.csv")
+CSV_BAIXO = os.path.join(BASE_DIR, "resultados_baixos.csv")
 
 MODOS = [
     ("CONCORRENTE", "Concorrente", "#e76f51"),
@@ -112,7 +113,7 @@ def gerar_grafico_comparativo(dados, configs, clientes, sufixo_titulo, arquivo_s
     print("Gráfico salvo:", caminho)
 
 
-def gerar_conjunto(csv_path, prefixo_arquivo, sufixo_titulo):
+def gerar_conjunto(csv_path, prefixo_arquivo, sufixo_arquivo, sufixo_titulo):
     if not os.path.exists(csv_path):
         return
     dados, configs = carregar_dados(csv_path)
@@ -122,19 +123,20 @@ def gerar_conjunto(csv_path, prefixo_arquivo, sufixo_titulo):
     gerar_grafico_individual(
         dados, configs, clientes, "Q1_SOMA",
         f"Questão 1 — Soma dos Quadrados{sufixo_titulo}",
-        f"grafico_{prefixo_arquivo}q1_soma.png"
+        f"grafico_{prefixo_arquivo}q1_soma{sufixo_arquivo}.png"
     )
     gerar_grafico_individual(
         dados, configs, clientes, "Q2_PRIMOS",
         f"Questão 2 — Contagem de Primos{sufixo_titulo}",
-        f"grafico_{prefixo_arquivo}q2_primos.png"
+        f"grafico_{prefixo_arquivo}q2_primos{sufixo_arquivo}.png"
     )
     gerar_grafico_comparativo(
         dados, configs, clientes, sufixo_titulo,
-        f"grafico_{prefixo_arquivo}comparacao_q1_q2.png"
+        f"grafico_{prefixo_arquivo}comparacao_q1_q2{sufixo_arquivo}.png"
     )
 
 
 if __name__ == "__main__":
-    gerar_conjunto(CSV_LOCAL, "", " — Modo Local (1 PC)")
-    gerar_conjunto(CSV_REDE, "rede_", " — Modo Rede (2+ PCs)")
+    gerar_conjunto(CSV_LOCAL, "", "", " — Modo Local (1 PC)")
+    gerar_conjunto(CSV_REDE, "rede_", "", " — Modo Rede (2+ PCs)")
+    gerar_conjunto(CSV_BAIXO, "", "_baixo", " (Dados Baixos)")
